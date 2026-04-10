@@ -1,15 +1,15 @@
 package color
 
-import (
-	"strings"
-)
+import "strings"
 
 func ColorSubstringsASCII(
 	text string,
 	substrings []string,
+	lowerSubs []string,
 	colors []string,
 	banner map[rune][]string,
-) []string{
+) []string {
+
 	result := make([]string, 8)
 	reset := "\033[0m"
 
@@ -17,26 +17,23 @@ func ColorSubstringsASCII(
 
 	for i := 0; i < len(text); {
 
-		// Checking if any string matches here
-		matchIndex := findMatch(lowerText, substrings, i)
+		matchIndex := findMatch(lowerText, lowerSubs, i)
 
 		if matchIndex != -1 {
 			length := len(substrings[matchIndex])
 			colorCode := colors[matchIndex]
 
-			// Applying color for each character in substring
 			for j := 0; j < length; j++ {
 				ch := rune(text[i+j])
 				asciiChar := getASCIIChar(ch, banner)
 
 				for line := 0; line < 8; line++ {
-					result[line] += applyColor(asciiChar[line], colorCode, reset)
+					result[line] += colorCode + asciiChar[line] + reset
 				}
 			}
 
 			i += length
 		} else {
-			// Normal character, no coloring
 			ch := rune(text[i])
 			asciiChar := getASCIIChar(ch, banner)
 
@@ -46,29 +43,30 @@ func ColorSubstringsASCII(
 			i++
 		}
 	}
+
 	return result
 }
 
-// Helper and Sub functions below:
-
+// Find longest matching substring
 func findMatch(text string, substrings []string, i int) int {
+	longestIndex := -1
+	longestLength := 0
+
 	for index, sub := range substrings {
-		if i+len(sub) <= len(text) && text[i:i+len(sub)] == strings.ToLower(sub){
-			return index
+		if i+len(sub) <= len(text) && text[i:i+len(sub)] == sub {
+			if len(sub) > longestLength {
+				longestLength = len(sub)
+				longestIndex = index
+			}
 		}
 	}
-	return -1
+	return longestIndex
 }
 
-// Safe ASCII Getter function below:
+// Safe ASCII fetch
 func getASCIIChar(ch rune, banner map[rune][]string) []string {
 	if ascii, ok := banner[ch]; ok {
 		return ascii
 	}
-	return banner[' '] // falling back
-}
-
-// For Applying Colors
-func applyColor(text, color, reset string) string {
-	return color + text + reset
+	return banner[' ']
 }
