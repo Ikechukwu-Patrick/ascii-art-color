@@ -34,9 +34,10 @@ func main() {
 		// Collect substrings
 		i := 2
 		for ; i < len(os.Args)-1; i++ {
-			if strings.HasPrefix(os.Args[i], "--substr=") {
+			if strings.HasPrefix(os.Args[i], "--substr="){
 				substrings = append(substrings, strings.TrimPrefix(os.Args[i], "--substr="))
-			} else {
+
+			}else {
 				substrings = append(substrings, os.Args[i])
 			}
 		}
@@ -45,7 +46,7 @@ func main() {
 			substrings = strings.Split(substrings[0], ",")
 			fmt.Println(substrings)
 		}
-
+		
 		// Last argument is text
 		text = os.Args[len(os.Args)-1]
 
@@ -56,7 +57,7 @@ func main() {
 
 		// Validation
 		if len(colors) != len(substrings) {
-			fmt.Println("Error: number of colors must match substrings")
+			fmt.Println("Error: number of colors must match number of substrings.")
 			return
 		}
 
